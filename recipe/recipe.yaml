@@ -1,0 +1,91 @@
+schema_version: 1
+
+context:
+  version: "5.4.0"
+
+package:
+  name: turbodbc
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/t/turbodbc/turbodbc-${{ version }}.tar.gz
+  sha256: 1870ff5d271a9c00ffb757a3eeb94e8261a669b8690082aeb4d35a14d3388ffa
+
+build:
+  number: 0
+  skip:
+    - match(python, "<3.11")
+    # pyarrow<25 has no python 3.15 builds (upstream supports 3.15 from arrow 26)
+    - match(python, ">=3.15") and (libarrow == "23.0" or libarrow == "24.0")
+  # turbodbc already has set the correct RPATHs, conda relocation breaks it
+  # so skip it.
+  dynamic_linking:
+    binary_relocation: false
+
+requirements:
+  build:
+    - if: build_platform != target_platform
+      then:
+        - python
+        - cross-python_${{ target_platform }}
+        - cython
+        - numpy
+        - libarrow
+        - pyarrow
+        - meson-python
+        - sed
+    - cmake
+    - pkgconf
+    - ninja
+    - ${{ compiler('c') }}
+    - ${{ stdlib("c") }}
+    - ${{ compiler('cxx') }}
+  host:
+    - pip
+    - libboost-headers
+    - numpy
+    - pybind11
+    - python
+    - python-build
+    - six
+    - if: unix
+      then:
+        - unixodbc
+    - libarrow
+    - pyarrow
+    - simdutf
+    - meson-python
+  run:
+    - python
+    # pkg_resources is used to determine the package version
+    - setuptools
+    - six
+    - if: unix
+      then:
+        - unixodbc
+    - pyarrow
+
+tests:
+  - python:
+      imports:
+        - turbodbc
+      pip_check: true
+
+about:
+  homepage: https://github.com/blue-yonder/turbodbc
+  license: MIT
+  license_file: LICENSE
+  summary: access relational databases via the Open Database Connectivity (ODBC) interface
+  description: |
+    Turbodbc is a Python module to access relational databases via the Open
+    Database Connectivity (ODBC) interface. In addition to complying with the
+    Python Database API Specification 2.0, turbodbc offers built-in NumPy and
+    Apache Arrow support. Don't wait minutes for your results, just blink.
+
+extra:
+  recipe-maintainers:
+    - ldacey
+    - MathMagique
+    - xhochy
+    - wesm
+    - fjetter
