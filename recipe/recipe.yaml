@@ -70,9 +70,6 @@ tests:
       imports:
         - turbodbc
       pip_check: true
-    script:
-      # keep the libarrow variant part of the build string hash
-      - echo "libarrow ${{ libarrow }}"
 
 about:
   homepage: https://github.com/blue-yonder/turbodbc
